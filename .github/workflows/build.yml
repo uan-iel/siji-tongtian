@@ -22,11 +22,23 @@ jobs:
           node-version: 20
       - name: 安装依赖
         run: npm install --no-audit --no-fund
-      - name: 打包 Mac（dmg，Apple 芯片 + Intel）
+      - name: 关闭 Spotlight 索引（避免 dmg 卸载时资源忙）
+        if: runner.os == 'macOS'
+        run: sudo mdutil -a -i off || true
+      - name: 打包 Mac（Apple 芯片 arm64）
         if: runner.os == 'macOS'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac --publish never
+        run: |
+          for i in 1 2 3; do npx electron-builder --mac dmg --arm64 --publish never && break; echo "重试 $i"; sleep 10; done
+          ls dist/*arm64*.dmg
+      - name: 打包 Mac（Intel x64）
+        if: runner.os == 'macOS'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          for i in 1 2 3; do npx electron-builder --mac dmg --x64 --publish never && break; echo "重试 $i"; sleep 10; done
+          ls dist/*x64*.dmg
       - name: 打包 Windows（安装程序 exe）
         if: runner.os == 'Windows'
         run: npx electron-builder --win --publish never
