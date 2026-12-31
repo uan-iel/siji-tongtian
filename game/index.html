@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>四季同田</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #F3EBDD; }
+  canvas { display: block; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font: 28px "Kaiti SC", "STKaiti", "KaiTi", serif; color: #4A3B2E; }
+  #log { position: fixed; left: 0; bottom: 0; font: 10px monospace; color: rgba(0,0,0,0); pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="loading">四季同田 · 正在铺纸研墨……</div>
+<canvas id="c"></canvas>
+<input id="importer" type="file" accept=".json,application/json" style="display:none">
+<pre id="log"></pre>
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/art.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mapart.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/hints.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/codex.js"></script>
+<script src="js/save.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
