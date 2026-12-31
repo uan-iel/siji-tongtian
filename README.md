@@ -14,8 +14,8 @@
 
 ## 存档
 存档保存在本机（不联网）：
-- Mac：`~/Library/Application Support/四季同田/`
-- Windows：`%APPDATA%\四季同田\`
+- Mac：`~/Library/Application Support/SijiTongtian/`
+- Windows：`%APPDATA%\SijiTongtian\`
 
 升级、重装程序不会丢存档。游戏内 Esc 菜单可「导出存档文件」备份、「导入存档文件」恢复。
 
