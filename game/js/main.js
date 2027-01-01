@@ -643,6 +643,7 @@ G.Test = {
         }
       }
       if (name === 'mapview') { G.UI.openMap(); }
+      if (name === 'shoplist') { const L = G.UI.shopList(); out.list = L.map(e => e.h ? '['+e.h+']' : e.id || ('up:'+e.up)).join(','); out.petItems = ['petbed','petbowl','pet_food','pet_treat','pet_ball','pet_yarn'].map(k => k + ':' + (G.ITEMS[k] ? G.UI.buyPrice(k) : 'MISSING')).join(','); G.UI.openMenu(p1, 'shop'); p1.menu.stab = 3; p1.menu.cur = 1; }
       if (name === 'assets') { out.n = Object.keys(G.Assets.imgs).length; out.total = G.Assets.LIST.length; out.hasCrop = !!G.Assets.imgs['crop_radish_3']; out.hasRadish = !!G.Assets.imgs['crop_radish_0']; out.sp = !!G.Art.crop('radish', 4, 'ready'); out.keys = Object.keys(G.Assets.imgs).filter(k => k.startsWith('crop')).slice(0, 4); }
       if (name === 'split') { p2.x = p1.x + 900; p2.y = p1.y + 300; }
       if (name === 'night') { S().minutes = 21.5 * 60; const W = g.W; G.World.addObj(W, 'place', 100, 70, 1, 1, { kind: 'lamp', day: 1 }); G.World.addObj(W, 'place', 108, 72, 1, 1, { kind: 'campfire', day: 1 }); }

@@ -447,7 +447,9 @@ G.UI = {
       return;
     }
     if (m.type === 'shop') {
-      const list = this.shopList();
+      m.stab = m.stab || 0;
+      if (I.hit(id, 'prev') || I.hit(id, 'next')) { m.stab = (m.stab + (I.hit(id, 'next') ? 1 : this.SHOP_TABS.length - 1)) % this.SHOP_TABS.length; m.cur = 1; m.scroll = 0; G.Audio.sfx('tick'); }
+      const list = this.shopList(m.stab);
       if (dir) { let c = m.cur; for (let k = 0; k < 12; k++) { c = G.clamp(c + dir[1], 0, list.length - 1); if (list[c].id || list[c].up) break; } m.cur = c; G.Audio.sfx('tick'); }
       const buy = I.hit(id, 'use') || (I.btn(id, 'use') && (m.hold = (m.hold || 0) + 1 / 60) > 0.4 && Math.floor(m.hold * 8) !== Math.floor((m.hold - 1 / 60) * 8));
       if (!I.btn(id, 'use')) m.hold = 0;
@@ -496,7 +498,9 @@ G.UI = {
     G.Game.toast(p.id, '升级成功：' + up.name + ' Lv.' + (lv + 1) + ' —— ' + up.desc(lv + 1));
     G.FX.add('spark', p.x, p.y - 24, { n: 12, c: '#F0B54C', sp: 50, life: 0.8 });
   },
-  shopList() { const s = G.Game.season; const out = []; const add = (h, ids) => { out.push({ h }); for (const id of ids) out.push({ id }); }; add('当季种子', G.SHOP[s]); add('材料', ['hay', 'compost', 'bait']); add('动物与树苗', ['chick', 'cow', 'sheep', 'sap_apple', 'sap_persimmon', 'sap_peach']); add('宠物用品', ['petbed', 'petbowl', 'pet_food', 'pet_treat', 'pet_ball', 'pet_yarn']); out.push({ h: '工具升级（按你的工具等级）' }); for (const t of G.TOOL_ORDER) out.push({ up: t }); return out; },
+  SHOP_TABS: ['当季种子', '材料', '动物与树苗', '宠物用品', '工具升级'],
+  shopList(tab) { const full = this.shopListAll(); if (tab === undefined) return full; const name = this.SHOP_TABS[tab]; const out = []; let on = false; for (const e of full) { if (e.h) { on = e.h.startsWith(name); if (on) out.push(e); continue; } if (on) out.push(e); } return out; },
+  shopListAll() { const s = G.Game.season; const out = []; const add = (h, ids) => { out.push({ h }); for (const id of ids) out.push({ id }); }; add('当季种子', G.SHOP[s]); add('材料', ['hay', 'compost', 'bait']); add('动物与树苗', ['chick', 'cow', 'sheep', 'sap_apple', 'sap_persimmon', 'sap_peach']); add('宠物用品', ['petbed', 'petbowl', 'pet_food', 'pet_treat', 'pet_ball', 'pet_yarn']); out.push({ h: '工具升级（按你的工具等级）' }); for (const t of G.TOOL_ORDER) out.push({ up: t }); return out; },
   buyPrice(k) { const it = G.ITEMS[k]; return it.buy || G.SHOP_PRICE[k] || it.price * 2; },
   drawMenu(p) {
     const ctx = this.ctx, u = this.u, m = p.menu, S = G.S;
@@ -527,10 +531,10 @@ G.UI = {
     if (m.type === 'book') { this.drawBook(p); return; }
     if (m.type === 'shop') {
       this.text('獾婆婆的杂货铺 · ' + G.SEASONS[G.Game.season] + '季货架', x + 18 * u, y + 30 * u, 16, G.PAL.ink, 'left', true);
-      this.text('买当季种子、干草、蚯蚓、小鸡和树苗', x + 18 * u, y + 50 * u, 11, G.PAL.ink2);
+      { let tx = x + 14 * u; this.SHOP_TABS.forEach((t, k) => { ctx.font = G.font(12 * u, true); const tw = ctx.measureText(t).width + 18 * u, on = (m.stab || 0) === k, rr = { x: tx, y: y + 38 * u, w: tw, h: 22 * u }, hv = this.inRect(rr); ctx.fillStyle = on ? col : hv ? 'rgba(217,120,62,0.15)' : 'rgba(234,224,205,0.8)'; G.rr(ctx, rr.x, rr.y, rr.w, rr.h, 7 * u); ctx.fill(); this.text(t, tx + tw / 2, y + 54 * u, 12, on ? '#fff' : G.PAL.ink, 'center', true); this.hit(p.id, rr.x, rr.y, rr.w, rr.h, () => { m.stab = k; m.cur = 1; m.scroll = 0; G.Audio.sfx('tick'); }); tx += tw + 6 * u; }); }
       this.text('持有 ' + S.money + ' 金', x + w - 18 * u, y + 30 * u, 14, G.PAL.ink, 'right', true);
-      const list = this.shopList(), rh = 34 * u, hh = 24 * u;
-      const top = y + 62 * u, avail = h - 82 * u;
+      const list = this.shopList(m.stab || 0), rh = 34 * u, hh = 24 * u;
+      const top = y + 66 * u, avail = h - 86 * u;
       let st = G.clamp(m.scroll || 0, 0, list.length - 1);
       if (m.cur < st) st = m.cur;
       for (let k = st; k <= m.cur; k++) { /* 保证当前项可见 */ }
@@ -571,7 +575,7 @@ G.UI = {
         this.text(this.keyName(p.id, 'use') + ' 升级 · ' + kc + ' 离开', x + w - 12 * u, y + h - 10 * u, 11, G.PAL.ink2, 'right');
         return;
       }
-      if (!curE || !curE.id) { this.text(this.keyName(p.id, 'use') + ' 买一份（按住连买）· 鼠标点一下选中、再点一下购买 · ' + kc + ' 离开', x + w - 12 * u, y + h - 10 * u, 11, G.PAL.ink2, 'right'); return; }
+      if (!curE || !curE.id) { this.text(this.keyName(p.id, 'use') + ' 买一份（按住连买）· ' + this.keyName(p.id, 'prev') + '/' + this.keyName(p.id, 'next') + ' 换分类 · 鼠标点一下选中、再点一下购买 · ' + kc + ' 离开', x + w - 12 * u, y + h - 10 * u, 11, G.PAL.ink2, 'right'); return; }
       const id = curE.id, it = G.ITEMS[id];
       const dx = x + w * 0.62, dw = w * 0.35;
       let lines = [];
@@ -579,7 +583,7 @@ G.UI = {
       else lines = this.wrap(it.desc || '', dw, 12);
       this.text(it.name, dx, y + 70 * u, 15, G.PAL.ink, 'left', true);
       lines.forEach((l, k) => this.text(l, dx, y + 96 * u + k * 20 * u, 12, G.PAL.ink2));
-      this.text(this.keyName(p.id, 'use') + ' 买一份（按住连买）· 鼠标点一下选中、再点一下购买 · ' + kc + ' 离开', x + w - 12 * u, y + h - 10 * u, 11, G.PAL.ink2, 'right');
+      this.text(this.keyName(p.id, 'use') + ' 买一份（按住连买）· ' + this.keyName(p.id, 'prev') + '/' + this.keyName(p.id, 'next') + ' 换分类 · 鼠标点一下选中、再点一下购买 · ' + kc + ' 离开', x + w - 12 * u, y + h - 10 * u, 11, G.PAL.ink2, 'right');
       return;
     }
     if (m.type === 'chest') {
